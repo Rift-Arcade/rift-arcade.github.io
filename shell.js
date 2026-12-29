@@ -1,8 +1,8 @@
 // Shared by the portal and every game: home-screen install, offline copy, and updates.
 // Raise VERSION with every release; installed copies compare it with the hosted one.
 (() => {
-  const VERSION = '3.3';
-  const STATS = '';               // GoatCounter site code; leave empty for no play counts at all
+  const VERSION = '3.4';
+  const STATS = 'rift-arcade';   // GoatCounter site code; leave empty for no play counts at all
   const root = new URL('.', document.currentScript.src).href;
   let hosted = false;
   try { hosted = window.top === window.self && (location.protocol === 'https:' || location.hostname === 'localhost'); } catch {}
