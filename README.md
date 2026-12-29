@@ -30,6 +30,8 @@ Phones store saves separately for each web address. "Move progress" on the front
 
 `STATS` in `shell.js` is a GoatCounter site code. When it is set, games call `Shell.count('name')` with event names such as `sunspark-level-3-won`; nothing about the player is sent, counts made offline are sent later, and players can switch it off on the front page. `FEEDBACK` in `index.html` is the address of the feedback form. Both do nothing while empty.
 
+`stats/` is a page of those totals. It is not linked from the front page, and it needs "Allow adding visitor counts on your website" switched on in GoatCounter's site settings.
+
 ## Prismway puzzles
 
 The 60 boards are built by `node tools/make-prismway-levels.js`, which uses the game's own light rules to prove each one can be solved. Add `--check` to test the current boards without changing them. Rebuilding replaces every board, so players' stars would no longer match.

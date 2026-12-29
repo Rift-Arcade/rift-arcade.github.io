@@ -791,7 +791,7 @@ function endGame(won) {
   $('end-wave').textContent = held; $('end-kills').textContent = game.kills;
   $('b-endless').hidden = !won;
   sfx(won ? 'win' : 'lose');
-  if (window.Shell) Shell.count(won ? `riftwardens-${game.mapId}-won` : `riftwardens-${game.mapId}-lost-wave-${game.wave}`);
+  if (window.Shell) Shell.count(won ? `riftwardens-${game.mapId}-won` : `riftwardens-${game.mapId}-lost-stage-${Math.min(6, Math.ceil(game.wave / 5) || 1)}`);
   showScreen('scr-end');
 }
 
