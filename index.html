@@ -139,7 +139,7 @@ if (window.Shell) Shell.canReload = () => $('move').hidden;
 if (window.Shell) $('version').textContent = 'Version ' + Shell.VERSION;
 
 // ---------- support link: shown only when there is an address and a connection ----------
-const COFFEE = '';   // full address of the support page, for example 'https://buymeacoffee.com/name'
+const COFFEE = 'https://buymeacoffee.com/76n2ps567k3';   // leave empty to hide the button
 function showCoffee() { const a = $('coffee'); if (COFFEE) a.href = COFFEE; a.hidden = !COFFEE || !navigator.onLine; }
 showCoffee(); addEventListener('online', showCoffee); addEventListener('offline', showCoffee);
 
