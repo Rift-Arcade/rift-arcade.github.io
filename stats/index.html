@@ -87,6 +87,8 @@ const range = (n, from = 1) => Array.from({ length: n }, (_, i) => i + from), su
 let span = 'week', turn = 0;
 
 // One total from the feed. A name nothing has used yet comes back as 404, which means zero.
+// no-store matters: the service lets browsers keep its answers for four hours, and iPhones then keep even a refusal.
+const ask = (url, more) => fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', ...more });
 const known = new Map();
 let busy = 0; const line = [];
 const slot = () => new Promise(go => { if (busy < 6) { busy++; go(); } else line.push(go); });
@@ -96,7 +98,7 @@ function total(name, query) {
   if (!known.has(url)) known.set(url, (async () => {
     await slot();
     try {
-      const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!res.ok && res.status !== 404) throw new Error(res.status);
+      const res = await ask(url).catch(() => new Promise(go => setTimeout(go, 700)).then(() => ask(url))); if (!res.ok && res.status !== 404) throw new Error(res.status);
       return Number(String((await res.json()).count).replace(/\D/g, '')) || 0;
     } catch (e) { known.delete(url); throw e; } finally { free(); }
   })());
@@ -185,9 +187,11 @@ async function load() {
     for (const g of GAMES) if ($('d-' + g.id).open) fill($('d-' + g.id), g);
   } catch {
     if (mine !== turn) return; $('body').hidden = $('people').hidden = true; $('when').textContent = ''; $('help').hidden = false;
-    $('help').innerHTML = navigator.onLine
-      ? `<h2>The numbers are not switched on yet</h2><p>GoatCounter keeps them hidden until you allow it:</p><ol><li>Open <a href="https://${CODE}.goatcounter.com/settings/main#section-site" target="_blank" rel="noopener">your GoatCounter settings</a> and sign in.</li><li>Tick <b>Allow adding visitor counts on your website</b>.</li><li>Tap <b>Save</b>, then come back here.</li></ol><button>Try again</button>`
-      : '<h2>You are offline</h2><p>This page needs a connection to read the latest numbers.</p><button>Try again</button>';
+    // A refusal can be reached but not read; if even that fails, something on this phone or network is in the way.
+    const reached = await ask(FEED + 'TOTAL.json', { mode: 'no-cors' }).then(() => true, () => false); if (mine !== turn) return;
+    $('help').innerHTML = !navigator.onLine ? '<h2>You are offline</h2><p>This page needs a connection to read the latest numbers.</p><button>Try again</button>'
+      : reached ? `<h2>GoatCounter did not share the numbers</h2><p>Check that this is switched on:</p><ol><li>Open <a href="https://${CODE}.goatcounter.com/settings/main" target="_blank" rel="noopener">your GoatCounter settings</a> and sign in.</li><li>Tick <b>Allow adding visitor counts on your website</b>.</li><li>Tap <b>Save</b>, then come back here.</li></ol><p>If it is already ticked, wait a minute and try again.</p><button>Try again</button>`
+      : '<h2>This phone could not reach GoatCounter</h2><p>An ad blocker, a private browsing tool or the Wi-Fi may be blocking it. Turn off blockers for this page, or open it in another browser.</p><button>Try again</button>';
     $('help').querySelector('button').onclick = load;
   }
 }
