@@ -30,6 +30,8 @@ Phones store saves separately for each web address. "Move progress" on the front
 
 `STATS` in `shell.js` is a GoatCounter site code. When it is set, games call `Shell.count('name')` with event names such as `sunspark-level-3-won`; nothing about the player is sent, counts made offline are sent later, and players can switch it off on the front page. `FEEDBACK` in `index.html` is the address of the feedback form. Both do nothing while empty.
 
+To show how many different phones play, `shell.js` also sends `player-new-<letter>` once per phone and `player-week-<Monday>-<letter>` once per phone each week, when a game is opened. The letter is random every time and is not stored, so it does not identify a phone.
+
 `stats/` is a page of those totals. It is not linked from the front page, and it needs "Allow adding visitor counts on your website" switched on in GoatCounter's site settings.
 
 ## Prismway puzzles

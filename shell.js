@@ -1,7 +1,7 @@
 // Shared by the portal and every game: home-screen install, offline copy, and updates.
 // Raise VERSION with every release; installed copies compare it with the hosted one.
 (() => {
-  const VERSION = '3.5';
+  const VERSION = '3.6';
   const STATS = 'rift-arcade';   // GoatCounter site code; leave empty for no play counts at all
   const root = new URL('.', document.currentScript.src).href;
   let hosted = false;
@@ -36,6 +36,17 @@
   const QUEUE = 'riftarcade.counts.v1', OFF = 'riftarcade.nocount.v1';
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  // How many different phones play. Each phone remembers that it has been counted, once ever and once a week, and
+  // sends only "one more". The letter is picked at random each time and not kept: GoatCounter merges matching phones
+  // on one Wi-Fi when they send the same name, and different letters keep them apart.
+  const SEEN = 'riftarcade.seen.v1', letter = () => 'abcdef'[Math.floor(Math.random() * 6)];
+  function players() {
+    const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const week = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'), last = get(SEEN), out = [];
+    if (last === week) return out;
+    if (!last) out.push('player-new-' + letter());
+    out.push(`player-week-${week}-${letter()}`); put(SEEN, week); return out;
+  }
   const counting = () => !!STATS && hosted && !navigator.webdriver && !get(OFF);
   const waiting = () => { const q = get(QUEUE); return Array.isArray(q) ? q : []; };
   let sending = false;
@@ -55,7 +66,7 @@
     hasCounts: !!STATS && hosted,
     get counting() { return !get(OFF); },
     setCounting(on) { put(OFF, !on); if (!on) put(QUEUE, []); },
-    count(name) { if (!counting()) return; put(QUEUE, [...waiting(), name].slice(-80)); sendCounts(); },
+    count(name) { if (!counting()) return; put(QUEUE, [...waiting(), name, ...(/-open$/.test(name) && name !== 'arcade-open' ? players() : [])].slice(-80)); sendCounts(); },
   });
   if (!hosted) return;
   addEventListener('online', sendCounts);
