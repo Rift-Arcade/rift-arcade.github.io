@@ -1,7 +1,8 @@
 // Shared by the portal and every game: home-screen install, offline copy, and updates.
 // Raise VERSION with every release; installed copies compare it with the hosted one.
 (() => {
-  const VERSION = '3.2';
+  const VERSION = '3.3';
+  const STATS = '';               // GoatCounter site code; leave empty for no play counts at all
   const root = new URL('.', document.currentScript.src).href;
   let hosted = false;
   try { hosted = window.top === window.self && (location.protocol === 'https:' || location.hostname === 'localhost'); } catch {}
@@ -29,7 +30,36 @@
       } catch {}
     },
   };
+  // ---------- play counts ----------
+  // Sends only the name of what happened, such as "voidswarm-won". Counts made offline wait for a connection.
+  // Players can switch this off on the front page.
+  const QUEUE = 'riftarcade.counts.v1', OFF = 'riftarcade.nocount.v1';
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const counting = () => !!STATS && hosted && !navigator.webdriver && !get(OFF);
+  const waiting = () => { const q = get(QUEUE); return Array.isArray(q) ? q : []; };
+  let sending = false;
+  async function sendCounts() {
+    if (sending || !counting() || !navigator.onLine) return;
+    sending = true;
+    try {
+      for (let q = waiting(); q.length && counting(); q = waiting()) {
+        await fetch(`https://${STATS}.goatcounter.com/count?e=true&p=${encodeURIComponent(q[0])}&rnd=${Math.random().toString(36).slice(2)}`, { mode: 'no-cors', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        put(QUEUE, waiting().slice(1));
+        await new Promise(done => setTimeout(done, 400));      // the service accepts a few a second
+      }
+    } catch {}
+    sending = false;
+  }
+  Object.assign(Shell, {
+    hasCounts: !!STATS && hosted,
+    get counting() { return !get(OFF); },
+    setCounting(on) { put(OFF, !on); if (!on) put(QUEUE, []); },
+    count(name) { if (!counting()) return; put(QUEUE, [...waiting(), name].slice(-80)); sendCounts(); },
+  });
   if (!hosted) return;
+  addEventListener('online', sendCounts);
+  setTimeout(sendCounts, 1500);
 
   const head = (rel, file) => { const l = document.createElement('link'); l.rel = rel; l.href = root + file; document.head.appendChild(l); };
   head('manifest', 'manifest.webmanifest');

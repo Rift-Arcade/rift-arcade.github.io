@@ -269,6 +269,7 @@ function turn(slot, hinted) {
   const won = shine(); save.cur = won ? null : { n: game.n, board: LEVELS[game.n - 1], state: game.state, moves: game.moves, hints: game.hints }; keep(); sync(); if (won) solved();
 }
 function solved() {
+  if (window.Shell) Shell.count(`prismway-puzzle-${game.n}-solved${game.hints ? '-with-hints' : ''}`);
   game.phase = 'won'; game.wonT = 0; $('dock').style.visibility = 'hidden'; $('tip').textContent = '';
   const extra = game.moves - game.par, s = game.hints ? (game.hints === 1 ? 2 : 1) : extra <= 2 ? 3 : extra <= game.par + 6 ? 2 : 1, last = game.n === LEVELS.length;
   save.stars[game.n] = Math.max(save.stars[game.n] | 0, s); save.cur = null; keep(); fanfare(); for (const c of game.B.gems.map(i => game.B.cells[i])) sparkle(c.x, c.y, GEM[c.v], 14);
@@ -413,6 +414,7 @@ showTitle(); requestAnimationFrame(frame);
 if (window.Shell) { Shell.canReload = () => game.phase === 'title'; $('version').textContent = 'Version ' + Shell.VERSION; if (Shell.hosted) $('a-home').hidden = false; }
 // Test hook.
 window.__prism = { game, Engine, LEVELS, open, save, get S() { return [S, ox, oy]; } };
+if (window.Shell) Shell.count('prismway-open');
 </script>
 </body>
 </html>

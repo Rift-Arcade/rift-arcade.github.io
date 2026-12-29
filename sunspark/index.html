@@ -579,6 +579,7 @@ function finishLevel(won) {
   $('end-best').textContent = won && game.score > old ? 'New best score' : old ? 'Best ' + old.toLocaleString() : 'Score';
   $('b-next').hidden = !won || last;
   $('b-again').classList.toggle('primary', !won);
+  if (window.Shell) Shell.count(`sunspark-level-${n}-${won ? 'won' : 'lost'}`);
   sfx(won ? 'win' : 'lose'); showScreen('scr-end');
 }
 function update(dt) {
@@ -1043,6 +1044,7 @@ if (window.Shell) {
 }
 // Test hook for balance checks.
 window.__spark = { game, update, startLevel, launch, gainPower, LEVELS, POWERS, W, save, get H() { return H; } };
+if (window.Shell) Shell.count('sunspark-open');
 </script>
 </body>
 </html>

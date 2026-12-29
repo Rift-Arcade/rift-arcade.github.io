@@ -289,6 +289,7 @@ function begin(run) {
   setSky(Math.min(4, game.bossN)); hud.last = {}; showScreen(null); drawSlots(); syncHud();
   if (run) showBanner('Back to it', 'Your build is safe. The swarm is not.', false); else showBanner('Survive', 'Slide your thumb anywhere to move', false);
   for (let i = 0; i < 6; i++) spawnFoe('scrap');
+  if (!run && window.Shell) Shell.count(`voidswarm-${game.diff}-start`);
   sfx('wave');
 }
 function snapshot() {
@@ -548,6 +549,7 @@ function update(dt) {
 function finish(won) {
   game.phase = 'over'; const total = Math.round((game.kills / 22 + game.t / 20) * diff().shards), extra = Math.max(0, total - game.paid) + (won ? 40 : 0), first = !save.wins; game.paid = total;   // endless play only pays for what is new
   if (won) save.wins++;
+  if (window.Shell) Shell.count(`voidswarm-${game.diff}-${won ? 'won' : 'lost-after-' + game.beaten + '-bosses'}`);
   save.shards += extra; game.earned += extra; save.best = Math.max(save.best, Math.floor(game.t)); keep(); store.del(RUN_KEY);
   $('end-title').textContent = won ? 'Dawn breaks' : 'Overrun';
   $('end-sub').textContent = won ? (first ? 'The Wyrm is down and the swarm scatters. All five wardens salute you.' : 'All five bosses down. The swarm scatters.') : game.beaten ? `You felled ${game.beaten} ${game.beaten === 1 ? 'boss' : 'bosses'}. Spend your shards and go again.` : 'Keep circling, and let the gems come to you. Shards buy lasting upgrades.';
@@ -858,6 +860,7 @@ if (window.Shell) {
 }
 // Test hook for balance checks.
 window.__swarm = { game, P, update, begin, take, save, get offered() { return offered; }, spawnBoss, WEAPONS, BOONS };
+if (window.Shell) Shell.count('voidswarm-open');
 </script>
 </body>
 </html>

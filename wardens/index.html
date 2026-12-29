@@ -423,6 +423,7 @@ function newGame(mapId) {
   lastSave = null; store.del(SAVE_KEY);
   showScreen(null); refreshDock(); syncHud(true);
   showHint('Pick a tower below, then tap an open tile.', 5);
+  if (window.Shell) Shell.count(`riftwardens-${mapId}-start`);
 }
 function snapshotRun() {
   return { v: 1, map: game.mapId, wave: game.wave, crystals: game.crystals, lives: game.lives, kills: game.kills,
@@ -790,6 +791,7 @@ function endGame(won) {
   $('end-wave').textContent = held; $('end-kills').textContent = game.kills;
   $('b-endless').hidden = !won;
   sfx(won ? 'win' : 'lose');
+  if (window.Shell) Shell.count(won ? `riftwardens-${game.mapId}-won` : `riftwardens-${game.mapId}-lost-wave-${game.wave}`);
   showScreen('scr-end');
 }
 
@@ -1528,6 +1530,7 @@ if (window.Shell) {
 }
 // Test hook for balance checks.
 window.__rift = { game, update, newGame, startWave, tryBuild, tryUpgrade, castNova, TOWERS, MAPS, canBuild, COLS, ROWS };
+if (window.Shell) Shell.count('riftwardens-open');
 </script>
 </body>
 </html>
